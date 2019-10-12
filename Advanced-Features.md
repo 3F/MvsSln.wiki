@@ -1,5 +1,3 @@
-# Advanced Features
-
 ## Custom loading of projects
 
 MvsSln provides related virtual methods for your convenience since we're still using the original MS implementation for work with *project files*.
