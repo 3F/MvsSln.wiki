@@ -7,7 +7,8 @@ Welcome to the MvsSln wiki!
 
 #### `Advanced Features`
 
-* 🗎 [Custom loading of projects](Advanced-Features)
+* 🗎 [Custom loading of projects](Advanced-Features#custom-loading-of-projects)
+* 🗎 [Custom MSBuild Resolver](Advanced-Features#custom-msbuild-resolver)
 
 
 #### `📂`
