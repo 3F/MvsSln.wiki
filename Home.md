@@ -8,7 +8,8 @@ Welcome to the MvsSln wiki!
 #### `Advanced Features`
 
 * 🗎 [Custom loading of projects](Advanced-Features#custom-loading-of-projects)
-* 🗎 [Custom MSBuild Resolver](Advanced-Features#custom-msbuild-resolver)
+* 🗎 [How to use Modern versions of MSBuild for netfx](Advanced-Features#how-to-use-modern-versions-of-msbuild-for-netfx)
+* 🗎 [Custom MSBuild Resolver](Advanced-Features#custom-msbuild-resolver) (.NET Core, netfx)
 
 
 #### `📂`

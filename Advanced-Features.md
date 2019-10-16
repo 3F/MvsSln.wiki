@@ -51,6 +51,45 @@ using(var sln = new Sln(file, SlnItems.Projects
 }
 ```
 
+## How to use Modern versions of MSBuild for netfx
+
+MvsSln 2.5+ provides the following netfx-based target platforms:
+
+* net40; net472
+
+But **without** modern MSBuild assemblies **due to a lot of problems than good** when basic use (read details in *Custom MSBuild Resolver* below).
+
+However, you can still manually reference to modern versions. For example:
+
+```xml
+<PackageReference Include="MvsSln" Version="2.5.0" />
+<PackageReference Include="Microsoft.Build" Version="16.3.0" />
+```
+
+If you will see MSBuild Error for ToolLocationHelper:
+
+```log
+Microsoft.Build.Shared.InternalErrorException: 
+'MSB0001: Internal MSBuild Error: Type information for Microsoft.Build.Utilities.ToolLocationHelper 
+was present in the whitelist cache as Microsoft.Build.Utilities.ToolLocationHelper'
+```
+
+Just add Microsoft.Build.Utilities.Core:
+
+```xml
+<PackageReference Include="MvsSln" Version="2.5.0" />
+<PackageReference Include="Microsoft.Build" Version="16.3.0" />
+<PackageReference Include="Microsoft.Build.Utilities.Core" Version="16.3.0" />
+```
+
+Please note: `PackageReference` samples are fully compatible to `Reference` type of items.
+
+You can consider more complex solution with **Locator** if you still have some problem. See in *Custom MSBuild Resolver*.
+
+### Future
+
+[Here](https://github.com/3F/MvsSln/issues/23) is how all these inconveniences will be resolved in planned [3.0](https://github.com/3F/MvsSln/issues/23)
+
 ## Custom MSBuild Resolver
 
 Although MvsSln provides native implementation for most of the features, however, part of the code still (we're considering future replacement, **follow the news**) relies on original MS implementation.
@@ -214,6 +253,72 @@ dotnet --list-sdks
 3.0.100 [C:\Program Files\dotnet\sdk]
 ```
 
-#### Still have the problem / question
+#### MSBuildLocator: MSBuild assemblies were already loaded
+
+
+```log
+System.InvalidOperationException: 
+'Microsoft.Build.Locator.MSBuildLocator.RegisterInstance was called, but MSBuild assemblies were already loaded.
+```
+
+Firstly, ensure that RegisterDefaults is called before any MvsSln or MSBuild use:
+
+```csharp
+MSBuildLocator.RegisterDefaults();
+
+// ... vvvv before any use
+
+new Sln(path, SlnItems.All)
+new Project()
+```
+
+If you are sure, but it still:
+
+* Try add reference to MSBuild assembly in your project (**only at build time** without copying to the output directory).
+
+For **PackageReference**, use `ExcludeAssets="runtime"`:
+
+```xml
+<PackageReference Include="MvsSln" Version="2.5.0" />
+<PackageReference Include="Microsoft.Build" Version="16.3.0" ExcludeAssets="runtime" />
+<PackageReference Include="Microsoft.Build.Locator" Version="1.2.6" />
+```
+
+For **Reference**, use `<Private>False</Private>`:
+
+```xml
+<Reference Include="MvsSln, Version=2.5.0.0, Culture=neutral, PublicKeyToken=87f0bd8fb7f0a2c4, processorArchitecture=MSIL">
+    <HintPath>..\packages\MvsSln.2.5.0\lib\net472\MvsSln.dll</HintPath>
+</Reference>
+<Reference Include="Microsoft.Build, Version=15.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+    <HintPath>..\packages\Microsoft.Build.16.3.0\lib\net472\Microsoft.Build.dll</HintPath>
+    <Private>False</Private>
+</Reference>
+<Reference Include="Microsoft.Build.Locator, Version=1.0.0.0, Culture=neutral, PublicKeyToken=9dff12846e04bfbd, processorArchitecture=MSIL">
+    <HintPath>..\packages\Microsoft.Build.Locator.1.2.6\lib\net46\Microsoft.Build.Locator.dll</HintPath>
+</Reference>
+```
+
+Or simply GAC if netfx:
+
+```xml
+<Reference Include="Microsoft.Build" />
+```
+
+### Example. Modern MSBuild for netfx via Locator
+
+```xml
+<PackageReference Include="MvsSln" Version="2.5.0" />
+<PackageReference Include="Microsoft.Build.Locator" Version="1.2.6" />
+<PackageReference Include="Microsoft.Build" Version="16.3.0" ExcludeAssets="runtime" />
+```
+
+```csharp
+Microsoft.Build.Locator.MSBuildLocator.RegisterDefaults(); //should be called BEFORE any use of MvsSln
+// ...
+using(var sln = new Sln(path, SlnItems.All)) { ... }
+```
+
+### Still have the problem / question
 
 Do not hesitate to contact. https://github.com/3F/MvsSln/issues

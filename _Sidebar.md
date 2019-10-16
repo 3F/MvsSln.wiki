@@ -6,6 +6,7 @@
 `Advanced Features`
 
 * 🗎 [Custom loading of projects](Advanced-Features#custom-loading-of-projects)
+* 🗎 [Modern MSBuild for netfx](Advanced-Features#how-to-use-modern-versions-of-msbuild-for-netfx)
 * 🗎 [Custom MSBuild Resolver](Advanced-Features#custom-msbuild-resolver)
 
 
