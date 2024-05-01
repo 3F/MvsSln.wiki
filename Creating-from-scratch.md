@@ -80,11 +80,11 @@ class MyDataHelper: ISlnWhData { ... }
 
 ### Create project files if they do not exist
 
-Before saving the result for initilized *SlnWriter*, set *CreateProjectsIfNotExist* flag
+Just activate *CreateProjectsIfNotExist* before saving the result for the initialized *SlnWriter*
 
 ```csharp
 SlnWriter w ...
-w.Options = SlnWriterOptions.CreateProjectsIfNotExist;
+w.Options |= SlnWriterOptions.CreateProjectsIfNotExist;
 ```
 
 Now all active projects will be created automatically based on their types (c++, C#, Vb, F#,) and formats (legacy or sdk-style). Note that the implementation is controlled by the [IProjectsToucher](https://github.com/3F/MvsSln/blob/a00e3b341bbddc559a5af618e4a6e520b7bbb2d6/MvsSln/Projects/IProjectsToucher.cs#L13) interface. You can implement your own if needed:
